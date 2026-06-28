@@ -1,5 +1,6 @@
 package com.nkcr.learn.booklibrary.service;
 
+import com.nkcr.learn.booklibrary.exception.BookNotFoundException;
 import com.nkcr.learn.booklibrary.model.Book;
 import com.nkcr.learn.booklibrary.repository.BookRepository;
 import org.springframework.stereotype.Service;
@@ -23,7 +24,7 @@ public class BookService {
     }
 
     public Book getBookById(int id){
-        return bookRepository.findById(id).orElse(null);
+        return bookRepository.findById(id).orElseThrow(()->new BookNotFoundException(id));
     }
 
     public List<Book> getBookByGenre(String genre){
@@ -35,17 +36,17 @@ public class BookService {
         return books;
     }
     public Book updateBookById(int id, Book updatedBook){
-        Book book = bookRepository.findById(id).orElse(null);
-        if(book!=null){
+        Book book = bookRepository.findById(id).orElseThrow(()-> new BookNotFoundException(id));
+
             book.setAuthor(updatedBook.getAuthor());
             book.setPrice(updatedBook.getPrice());
             book.setTitle(updatedBook.getTitle());
             book.setGenre(updatedBook.getGenre());
             return bookRepository.save(book);
-        }
-        return null;
     }
     public void removeBookById(int id){
+        if(!bookRepository.existsById(id))
+            throw new BookNotFoundException(id);
         bookRepository.deleteById(id);
     }
     public List<Book> getBooksByExpensive(double expensive){
